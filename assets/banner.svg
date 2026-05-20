@@ -150,17 +150,17 @@
 
   <!-- Right side: Commands list -->
   <g font-family="'Courier New', monospace" font-size="14" text-anchor="end">
-    <text x="855" y="60"><tspan fill="#06d6a0">/seo audit </tspan><tspan fill="#64748b">&lt;domain&gt;</tspan></text>
-    <text x="855" y="88"><tspan fill="#06d6a0">/seo quick </tspan><tspan fill="#64748b">&lt;domain&gt;</tspan></text>
-    <text x="855" y="116"><tspan fill="#06d6a0">/seo keywords </tspan><tspan fill="#64748b">&lt;seed&gt;</tspan></text>
-    <text x="855" y="144"><tspan fill="#06d6a0">/seo competitors </tspan><tspan fill="#64748b">&lt;domain&gt;</tspan></text>
-    <text x="855" y="172"><tspan fill="#06d6a0">/seo backlinks </tspan><tspan fill="#64748b">&lt;domain&gt;</tspan></text>
-    <text x="855" y="200"><tspan fill="#06d6a0">/seo content-gap </tspan><tspan fill="#64748b">&lt;a&gt; &lt;b&gt;</tspan></text>
-    <text x="855" y="228"><tspan fill="#06d6a0">/seo rankings </tspan><tspan fill="#64748b">&lt;domain&gt;</tspan></text>
+    <text x="855" y="60"><tspan fill="#06d6a0">/seo prospect </tspan><tspan fill="#64748b">&lt;niche&gt; &lt;city&gt;</tspan></text>
+    <text x="855" y="88"><tspan fill="#06d6a0">/seo email </tspan><tspan fill="#64748b">&lt;domain&gt;</tspan></text>
+    <text x="855" y="116"><tspan fill="#06d6a0">/seo audit </tspan><tspan fill="#64748b">&lt;domain&gt;</tspan></text>
+    <text x="855" y="144"><tspan fill="#06d6a0">/seo quick </tspan><tspan fill="#64748b">&lt;domain&gt;</tspan></text>
+    <text x="855" y="172"><tspan fill="#06d6a0">/seo keywords </tspan><tspan fill="#64748b">&lt;seed&gt;</tspan></text>
+    <text x="855" y="200"><tspan fill="#06d6a0">/seo competitors </tspan><tspan fill="#64748b">&lt;domain&gt;</tspan></text>
+    <text x="855" y="228"><tspan fill="#06d6a0">/seo backlinks </tspan><tspan fill="#64748b">&lt;domain&gt;</tspan></text>
     <text x="855" y="256"><tspan fill="#06d6a0">/seo report-pdf</tspan></text>
   </g>
 
   <!-- Bottom bar -->
   <rect x="0" y="295" width="900" height="25" fill="#06d6a0" opacity="0.15"/>
-  <text x="450" y="312" font-family="'Courier New', monospace" font-size="11" fill="#94a3b8" text-anchor="middle" letter-spacing="1">13 skills  ·  5 parallel agents  ·  DataForSEO API  ·  PDF reports</text>
+  <text x="450" y="312" font-family="'Courier New', monospace" font-size="11" fill="#94a3b8" text-anchor="middle" letter-spacing="1">15 skills  ·  5 parallel agents  ·  DataForSEO API  ·  client outreach</text>
 </svg>

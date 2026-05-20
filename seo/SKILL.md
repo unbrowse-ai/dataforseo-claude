@@ -108,6 +108,8 @@ in any tool output, and never commit them to git.
 
 | Command | What It Does |
 |---------|-------------|
+| `/seo prospect <niche> <city>` | **Find 30 local-business SEO prospects** ranked by closeability score |
+| `/seo email <domain>` | **Draft personalized cold email** from a saved audit's findings |
 | `/seo audit <domain>` | Full SEO audit with parallel subagents → composite SEO Score (0-100) + PDF |
 | `/seo quick <domain>` | 60-second snapshot — top metrics, no subagents |
 | `/seo keywords <seed>` | Keyword research (volume, CPC, difficulty, intent, related, long-tail) |
@@ -156,6 +158,29 @@ A 60-second snapshot. Run these three calls in parallel and synthesize:
 
 Produce a 5-line summary: estimated organic traffic, total keywords ranking,
 backlink count, top 5 keywords by volume, and one headline opportunity.
+
+### `/seo prospect <niche> <city>` — Find SEO clients
+
+```bash
+~/.claude/skills/seo/scripts/prospect_finder.py find \
+    --niche "<niche>" \
+    --city "<city + state>" \
+    --limit 30 \
+    --out ~/.claude/skills/seo/output/<niche>-<city>-prospects.json
+```
+
+Returns 30 local businesses ranked by **closeability score (0-100)** — the
+ones most likely to need (and pay for) SEO help. See the dedicated
+`seo-prospect` sub-skill for full output formatting.
+
+### `/seo email <domain>` — Draft cold outreach
+
+Reads the saved audit JSON for the domain and drafts a personalized cold
+email that references specific findings (current ranking, missing meta tags,
+estimated traffic value of a single opportunity). No new API calls — pure
+synthesis from the audit data. See the dedicated `seo-email` sub-skill.
+
+Pre-requisite: `/seo audit <domain>` must have run first.
 
 ### `/seo audit <domain>` — Full Audit (Parallel Subagents)
 

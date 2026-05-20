@@ -23,6 +23,8 @@ client-ready PDF.
 
 | Capability | Command |
 |---|---|
+| **Find local SEO clients** (ranked by closeability) | `/seo prospect <niche> <city>` |
+| **Draft cold email** from audit findings | `/seo email <domain>` |
 | Full audit (composite score + PDF) | `/seo audit <domain>` |
 | 60-second snapshot | `/seo quick <domain>` |
 | Keyword research | `/seo keywords <seed>` |
@@ -47,7 +49,7 @@ client-ready PDF.
 curl -fsSL https://raw.githubusercontent.com/zubair-trabzada/dataforseo-claude/main/install.sh | bash
 ```
 
-That's it. The installer creates an isolated Python venv, installs the 13
+That's it. The installer creates an isolated Python venv, installs the 15
 skills, the 5 subagents, the shared DataForSEO client, and a starter `.env`.
 
 ### Then add your DataForSEO credentials
@@ -66,6 +68,13 @@ Done. Open Claude Code and try `/seo quick example.com`.
 ## Quick examples
 
 ```bash
+# Find 30 local SEO clients ranked by closeability
+/seo prospect "plumbers" "San Francisco CA"
+
+# Audit the top prospect + draft the cold email
+/seo audit acmeplumbing.com
+/seo email acmeplumbing.com
+
 # 60-second snapshot
 /seo quick stripe.com
 
