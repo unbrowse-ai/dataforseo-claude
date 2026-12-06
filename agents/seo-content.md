@@ -15,12 +15,12 @@ You analyze topical authority and content gaps. Return a structured JSON block.
 
 1. Pull what the target ranks for and who its competitors are:
    ```bash
-   ~/.claude/skills/seo/scripts/domain_overview.py ranked --target <domain> --limit 200
+   ~/.claude/skills/seo/scripts/domain_overview.py indexed --target <domain> --limit 200
    ~/.claude/skills/seo/scripts/domain_overview.py competitors --target <domain> --limit 5
    ```
 2. Pull the content gap vs. the top 3 competitors:
    ```bash
-   ~/.claude/skills/seo/scripts/domain_overview.py content_gap --you <domain> --competitors <c1> <c2> <c3>
+   ~/.claude/skills/seo/scripts/domain_overview.py compare --you <domain> --competitors <c1> <c2> <c3>
    ```
 3. Cluster keywords into 8-15 topical clusters using shared head terms. Don't
    over-fragment — broader clusters are more useful than narrow ones.

@@ -1,126 +1,107 @@
 #!/usr/bin/env python3
-"""Backlink analysis via DataForSEO Backlinks API.
+"""Public web mention discovery via a local Unbrowse node.
+
+Proprietary paid backlink databases have been removed. This script discovers
+external pages and domains mentioning a target domain through live Google
+search queries via Unbrowse (`"domain.com" -site:domain.com`).
 
 Usage:
-  backlinks.py summary --target example.com
-  backlinks.py top   --target example.com [--limit 100]
-  backlinks.py refdomains --target example.com [--limit 100]
-  backlinks.py anchors --target example.com [--limit 100]
-  backlinks.py compare --targets domain1.com domain2.com domain3.com
+  backlinks.py mentions   --target example.com [--limit 20]
+  backlinks.py refdomains --target example.com [--limit 20]
+  backlinks.py compare    --targets domain1.com domain2.com
 
 Output: JSON to stdout.
 """
-
 from __future__ import annotations
 
 import argparse
 import sys
 
-from dataforseo_client import (
-    all_items,
-    call,
-    first_result,
+from unbrowse_client import (
+    DEFAULT_LANGUAGE,
+    DEFAULT_LOCATION,
+    google_serp,
     normalize_domain,
     write_json,
 )
 
 
-def cmd_summary(args: argparse.Namespace) -> None:
-    payload = {"target": normalize_domain(args.target), "internal_list_limit": 10}
-    data = call("backlinks/summary/live", payload)
-    write_json(first_result(data), args.out)
+def _fetch_mentions(target: str, limit: int, location: str, language: str) -> list[dict]:
+    dom = normalize_domain(target)
+    res = google_serp(f'"{dom}" -site:{dom}', location=location, language=language, depth=limit)
+    return [
+        item for item in (res.get("items") or [])
+        if normalize_domain(item.get("domain") or item.get("url") or "") != dom
+    ]
 
 
-def cmd_top(args: argparse.Namespace) -> None:
-    payload = {
-        "target": normalize_domain(args.target),
-        "limit": args.limit,
-        "mode": "as_is",
-        "filters": [["dofollow", "=", True]],
-        "order_by": ["rank,desc"],
-    }
-    data = call("backlinks/backlinks/live", payload)
-    items = all_items(data)
-    write_json({"target": args.target, "count": len(items), "items": items}, args.out)
-
-
-def cmd_refdomains(args: argparse.Namespace) -> None:
-    payload = {
-        "target": normalize_domain(args.target),
-        "limit": args.limit,
-        "order_by": ["rank,desc"],
-    }
-    data = call("backlinks/referring_domains/live", payload)
-    items = all_items(data)
-    write_json({"target": args.target, "count": len(items), "items": items}, args.out)
-
-
-def cmd_anchors(args: argparse.Namespace) -> None:
-    payload = {
-        "target": normalize_domain(args.target),
-        "limit": args.limit,
-        "order_by": ["backlinks,desc"],
-    }
-    data = call("backlinks/anchors/live", payload)
-    items = all_items(data)
-    write_json({"target": args.target, "count": len(items), "items": items}, args.out)
-
-
-def cmd_compare(args: argparse.Namespace) -> None:
-    summaries = []
-    for target in args.targets:
-        payload = {"target": normalize_domain(target), "internal_list_limit": 5}
-        data = call("backlinks/summary/live", payload)
-        summaries.append({"target": target, "summary": first_result(data)})
-    write_json({"comparison": summaries}, args.out)
-
-
-def cmd_intersect(args: argparse.Namespace) -> None:
-    """Domains that link to competitors but not to you — backlink gap."""
-    payload = {
-        "targets": {
-            "1": normalize_domain(args.you),
-            "2": normalize_domain(args.competitor),
-        },
-        "exclude_targets": [normalize_domain(args.you)],
-        "limit": args.limit,
-        "order_by": ["rank,desc"],
-    }
-    data = call("backlinks/domain_intersection/live", payload)
-    items = all_items(data)
+def cmd_mentions(args: argparse.Namespace) -> None:
+    dom = normalize_domain(args.target)
+    items = _fetch_mentions(dom, args.limit, args.location, args.language)
     write_json({
-        "you": args.you,
-        "competitor": args.competitor,
-        "gap_count": len(items),
+        "target": dom,
+        "source": "unbrowse_public_web_mentions",
+        "count": len(items),
         "items": items,
     }, args.out)
 
 
+def cmd_refdomains(args: argparse.Namespace) -> None:
+    dom = normalize_domain(args.target)
+    items = _fetch_mentions(dom, args.limit, args.location, args.language)
+    by_dom: dict[str, dict] = {}
+    for item in items:
+        d = normalize_domain(item.get("domain") or item.get("url") or "")
+        if not d:
+            continue
+        rec = by_dom.setdefault(d, {"domain": d, "mentions": 0, "urls": []})
+        rec["mentions"] += 1
+        rec["urls"].append(item.get("url"))
+    ranked = sorted(by_dom.values(), key=lambda x: (-x["mentions"], x["domain"]))
+    write_json({
+        "target": dom,
+        "source": "unbrowse_public_web_mentions",
+        "referring_domains_sampled": len(ranked),
+        "items": ranked,
+    }, args.out)
+
+
+def cmd_compare(args: argparse.Namespace) -> None:
+    rows = []
+    for t in args.targets:
+        dom = normalize_domain(t)
+        items = _fetch_mentions(dom, args.limit, args.location, args.language)
+        unique_doms = {normalize_domain(i.get("domain") or i.get("url") or "") for i in items if i.get("url")}
+        rows.append({
+            "target": dom,
+            "mentions_sampled": len(items),
+            "unique_domains_sampled": len(unique_doms),
+            "sample": items[:5],
+        })
+    write_json({"source": "unbrowse_public_web_mentions", "comparison": rows}, args.out)
+
+
 def main() -> None:
-    parser = argparse.ArgumentParser(description="DataForSEO Backlinks helper.")
+    parser = argparse.ArgumentParser(description="Unbrowse public web mention discovery.")
+    parser.add_argument("--location", default=DEFAULT_LOCATION)
+    parser.add_argument("--language", default=DEFAULT_LANGUAGE)
     parser.add_argument("--out", "-o", default="-")
 
     sub = parser.add_subparsers(dest="cmd", required=True)
+    p1 = sub.add_parser("mentions", help="External pages mentioning target domain.")
+    p1.add_argument("--target", required=True)
+    p1.add_argument("--limit", type=int, default=20)
+    p1.set_defaults(func=cmd_mentions)
 
-    p1 = sub.add_parser("summary"); p1.add_argument("--target", required=True); p1.set_defaults(func=cmd_summary)
+    p2 = sub.add_parser("refdomains", help="Unique external domains mentioning target.")
+    p2.add_argument("--target", required=True)
+    p2.add_argument("--limit", type=int, default=20)
+    p2.set_defaults(func=cmd_refdomains)
 
-    p2 = sub.add_parser("top"); p2.add_argument("--target", required=True)
-    p2.add_argument("--limit", type=int, default=100); p2.set_defaults(func=cmd_top)
-
-    p3 = sub.add_parser("refdomains"); p3.add_argument("--target", required=True)
-    p3.add_argument("--limit", type=int, default=100); p3.set_defaults(func=cmd_refdomains)
-
-    p4 = sub.add_parser("anchors"); p4.add_argument("--target", required=True)
-    p4.add_argument("--limit", type=int, default=100); p4.set_defaults(func=cmd_anchors)
-
-    p5 = sub.add_parser("compare"); p5.add_argument("--targets", nargs="+", required=True)
-    p5.set_defaults(func=cmd_compare)
-
-    p6 = sub.add_parser("intersect", help="Backlink gap between you and a competitor.")
-    p6.add_argument("--you", required=True)
-    p6.add_argument("--competitor", required=True)
-    p6.add_argument("--limit", type=int, default=100)
-    p6.set_defaults(func=cmd_intersect)
+    p3 = sub.add_parser("compare", help="Compare public mention samples across targets.")
+    p3.add_argument("--targets", nargs="+", required=True)
+    p3.add_argument("--limit", type=int, default=20)
+    p3.set_defaults(func=cmd_compare)
 
     args = parser.parse_args()
     args.func(args)

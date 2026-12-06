@@ -2,7 +2,7 @@
 name: seo-keywords
 description: >
   Keyword research specialist for SEO audits. Pulls a domain's ranked keywords
-  plus volume / CPC / difficulty / intent data via DataForSEO Labs and Keywords
+  plus volume / CPC / difficulty / intent data via Unbrowse Labs and Keywords
   Data APIs. Returns a structured Keyword Score (0-100) with the top 20 keyword
   opportunities sorted by volume-to-difficulty ratio.
 allowed-tools: Bash, Write
@@ -18,7 +18,7 @@ plus a 4-bullet narrative summary.
 
 1. Run:
    ```bash
-   ~/.claude/skills/seo/scripts/domain_overview.py ranked --target <domain> --limit 200
+   ~/.claude/skills/seo/scripts/domain_overview.py indexed --target <domain> --limit 200
    ```
 2. Classify each keyword by intent:
    - **informational** — contains "how", "what", "why", "guide", "tutorial"

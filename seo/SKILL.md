@@ -1,7 +1,7 @@
 ---
 name: seo
 description: >
-  Full SEO toolkit for Claude Code, powered by the DataForSEO API. Replaces the
+  Full SEO toolkit for Claude Code, powered by the Unbrowse API. Replaces the
   data layer of an SEO agency: keyword research, competitor analysis, rank
   tracking, backlink audits, technical site crawls, content gap analysis, and
   client-ready PDF reports — all with real Google search data, not scraping.
@@ -14,7 +14,7 @@ allowed-tools: Read, Grep, Glob, Bash, WebFetch, Write, Agent
 # SEO Agency Killer — Claude Code Skill (April 2026)
 
 > **Philosophy:** One command in, real Google data out. No browsing, no scraping,
-> no guesswork — every metric below comes straight from DataForSEO's live APIs.
+> no guesswork — every metric below comes straight from Unbrowse's live APIs.
 
 ---
 
@@ -33,8 +33,8 @@ cat ~/.claude/skills/seo/.env 2>/dev/null
 
 The `.env` is **NOT configured** if any of these are true:
 - The file doesn't exist
-- `DATAFORSEO_LOGIN` is missing or contains the literal string `your_login_email_here`
-- `DATAFORSEO_PASSWORD` is missing or contains the literal string `your_api_password_here`
+- `UNBROWSE_NODE` is missing or contains the literal string `your_login_email_here`
+- `UNBROWSE_AGENT_TOKEN` is missing or contains the literal string `your_api_password_here`
 
 **Step 3a — If credentials ARE configured:** continue to the requested command, no message needed.
 
@@ -42,16 +42,16 @@ The `.env` is **NOT configured** if any of these are true:
 Instead, paste exactly this setup wizard to the user:
 
 ```
-🔧 DataForSEO API Setup Required
+🔧 Unbrowse API Setup Required
 
-This skill needs DataForSEO API credentials to fetch real Google SEO data.
+This skill needs Unbrowse API credentials to fetch real Google SEO data.
 One-time setup, takes 60 seconds:
 
   Step 1 — Sign up free (includes $1 trial credit, ~10 full audits):
-           https://l.dataforseo.com/4epETnH
+           https://unbrowse.ai
 
   Step 2 — After verifying your email, open API Access:
-           https://app.dataforseo.com/api-access
+           https://unbrowse.ai
 
   Step 3 — Copy your API Login (your email) and API Password
            (the long alphanumeric string under "API password")
@@ -74,8 +74,8 @@ Then **WAIT** for the user's reply with credentials.
 2. Write them to `~/.claude/skills/seo/.env` using this format:
 
 ```
-DATAFORSEO_LOGIN=<their_login>
-DATAFORSEO_PASSWORD=<their_password>
+UNBROWSE_NODE=<their_login>
+UNBROWSE_AGENT_TOKEN=<their_password>
 ```
 
 3. Lock down permissions:
@@ -87,7 +87,7 @@ chmod 600 ~/.claude/skills/seo/.env
 4. Run a verification call (cheap — ~$0.001):
 
 ```bash
-~/.claude/skills/seo/scripts/keyword_research.py volume "test" 2>&1
+~/.claude/skills/seo/scripts/keyword_research.py serp-signals "test" 2>&1
 ```
 
 5. Interpret the result:
@@ -95,8 +95,8 @@ chmod 600 ~/.claude/skills/seo/.env
 | Result | Tell the user |
 |--------|---------------|
 | Real JSON with search volume | ✅ `Credentials verified. Running your audit now...` then run the original command |
-| Status `40104 — Please verify your account` | ⚠️ `Credentials work but DataForSEO needs you to verify your account first. Visit https://app.dataforseo.com/ and complete verification (usually email click + payment method on file). Then say "continue" and I'll retry.` |
-| HTTP 401 or 403 (not 40104) | 🔴 `Those credentials didn't work. Common fix: make sure you copied the API password (long alphanumeric string from https://app.dataforseo.com/api-access), not your account login password.` |
+| Status `40104 — Please verify your account` | ⚠️ `Credentials work but Unbrowse needs you to verify your account first. Visit https://unbrowse.ai and complete verification (usually email click + payment method on file). Then say "continue" and I'll retry.` |
+| HTTP 401 or 403 (not 40104) | 🔴 `Those credentials didn't work. Common fix: make sure you copied the API password (long alphanumeric string from https://unbrowse.ai not your account login password.` |
 | Anything else | Show the raw error, suggest the user paste it back so we can debug |
 
 **Important:** Never echo the credentials back to the user, never include them
@@ -128,16 +128,16 @@ in any tool output, and never commit them to git.
 
 ## Setup
 
-1. Sign up at https://l.dataforseo.com/4epETnH (free trial includes $1 credit).
+1. Sign up at https://unbrowse.ai (free trial includes $1 credit).
 2. Add credentials to `~/.claude/skills/seo/.env`:
 
 ```
-DATAFORSEO_LOGIN=your_login_email
-DATAFORSEO_PASSWORD=your_api_password
+UNBROWSE_NODE=your_login_email
+UNBROWSE_AGENT_TOKEN=your_api_password
 ```
 
 The installer creates this file from `.env.example` and the shared client at
-[scripts/dataforseo_client.py](scripts/dataforseo_client.py) reads it.
+[scripts/unbrowse_client.py](scripts/unbrowse_client.py) reads it.
 
 ---
 
@@ -152,8 +152,8 @@ A 60-second snapshot. Run these three calls in parallel and synthesize:
 
 ```bash
 ~/.claude/skills/seo/scripts/domain_overview.py overview --target <domain>
-~/.claude/skills/seo/scripts/backlinks.py summary --target <domain>
-~/.claude/skills/seo/scripts/domain_overview.py ranked --target <domain> --limit 25
+~/.claude/skills/seo/scripts/backlinks.py mentions --target <domain>
+~/.claude/skills/seo/scripts/domain_overview.py indexed --target <domain> --limit 25
 ```
 
 Produce a 5-line summary: estimated organic traffic, total keywords ranking,
@@ -246,7 +246,7 @@ the user's domain to identify SERP overlap and content gaps. Output:
 ### `/seo content <domain>`
 
 ```bash
-~/.claude/skills/seo/scripts/domain_overview.py ranked --target <domain> --limit 200
+~/.claude/skills/seo/scripts/domain_overview.py indexed --target <domain> --limit 200
 ```
 
 Cluster the ranked keywords into topics. Identify:
@@ -257,7 +257,7 @@ Cluster the ranked keywords into topics. Identify:
 ### `/seo backlinks <domain>`
 
 ```bash
-~/.claude/skills/seo/scripts/backlinks.py summary --target <domain>
+~/.claude/skills/seo/scripts/backlinks.py mentions --target <domain>
 ~/.claude/skills/seo/scripts/backlinks.py refdomains --target <domain> --limit 50
 ~/.claude/skills/seo/scripts/backlinks.py anchors --target <domain> --limit 30
 ```
@@ -281,7 +281,7 @@ Returns position (or "not in top 100") for each keyword. Group by:
 ### `/seo content-gap <you> <competitor>`
 
 ```bash
-~/.claude/skills/seo/scripts/domain_overview.py content_gap --you <you> --competitors <comp>
+~/.claude/skills/seo/scripts/domain_overview.py compare --you <you> --competitors <comp>
 ```
 
 Returns keywords the competitor ranks for and you don't. Sort by search
@@ -315,20 +315,20 @@ Requires that `/seo audit` ran first and saved the JSON. Open the PDF when done.
 
 ---
 
-## DataForSEO API Notes
+## Unbrowse API Notes
 
 - All scripts use the **live** endpoint variants (synchronous, no polling)
   except `on_page/site` which requires a true crawl
 - Default location is `United States`, language `en` — pass `--location` /
   `--language` to override (e.g. `--location "United Kingdom" --language en`)
-- A typical full audit costs ~$0.10-0.30 in DataForSEO credits
-- The shared client is at [scripts/dataforseo_client.py](scripts/dataforseo_client.py)
+- A typical full audit costs ~$0.10-0.30 in Unbrowse credits
+- The shared client is at [scripts/unbrowse_client.py](scripts/unbrowse_client.py)
 
 ---
 
 ## When NOT To Use This Skill
 
 - AI search visibility (ChatGPT, Perplexity, Gemini citations) → use `/geo` instead
-- Google Business Profile / local pack tracking → DataForSEO has it but a
+- Google Business Profile / local pack tracking → Unbrowse has it but a
   dedicated local-SEO tool would be a better fit
 - Pure content writing (no data needed) → use a content skill directly

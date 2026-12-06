@@ -1,6 +1,6 @@
 ---
 name: seo-content
-description: Content topical authority and gap analysis powered by the DataForSEO Labs API. Clusters a domain's ranked keywords into topics, identifies strong vs weak vs missing topic clusters versus competitors, and returns a Content Score (0-100) plus the highest-leverage content opportunities to write next.
+description: Content topical authority and gap analysis powered by the Unbrowse Labs API. Clusters a domain's ranked keywords into topics, identifies strong vs weak vs missing topic clusters versus competitors, and returns a Content Score (0-100) plus the highest-leverage content opportunities to write next.
 allowed-tools:
   - Bash
   - Write
@@ -16,7 +16,7 @@ Before running any of the steps below, **always** invoke the shared preflight ch
 
 **If exit code is 0:** credentials are configured — proceed with the rest of this skill silently.
 
-**If exit code is 2:** the script prints the DataForSEO setup wizard to stdout. STOP, display that wizard to the user verbatim, and **wait for them to paste credentials** in this format:
+**If exit code is 2:** the script prints the Unbrowse setup wizard to stdout. STOP, display that wizard to the user verbatim, and **wait for them to paste credentials** in this format:
 
 ```
 login: their_email@example.com
@@ -28,14 +28,14 @@ When they reply:
 1. Parse `login:` and `password:` from their message.
 2. Write them to `~/.claude/skills/seo/.env`:
    ```
-   DATAFORSEO_LOGIN=<login>
-   DATAFORSEO_PASSWORD=<password>
+   UNBROWSE_NODE=<login>
+   UNBROWSE_AGENT_TOKEN=<password>
    ```
 3. `chmod 600 ~/.claude/skills/seo/.env`
-4. Run a verification call: `~/.claude/skills/seo/scripts/keyword_research.py volume "test"`
+4. Run a verification call: `~/.claude/skills/seo/scripts/keyword_research.py serp-signals "test"`
 5. If verification succeeds (real JSON returned): tell the user "✅ Credentials verified. Running your command now..." and proceed with the original request.
-6. If status `40104 — Please verify your account`: tell the user to verify their account at https://app.dataforseo.com/, then say "continue" to retry.
-7. If any other auth error: ask them to double-check the API password (the long alphanumeric string from https://app.dataforseo.com/api-access — not their account login password).
+6. If status `40104 — Please verify your account`: tell the user to verify their account at https://unbrowse.ai then say "continue" to retry.
+7. If any other auth error: ask them to double-check the API password (the long alphanumeric string from https://unbrowse.ai — not their account login password).
 
 **Never** echo credentials back to the user, never include them in tool output, and never commit them.
 
@@ -43,7 +43,7 @@ When they reply:
 
 # SEO Content Authority Skill
 
-> **Powered by:** [DataForSEO API](https://dataforseo.com) — Labs `ranked_keywords` + Labs `competitors_domain` + Labs `domain_intersection`.
+> **Powered by:** [Unbrowse API](https://dataforseo.com) — Labs `ranked_keywords` + Labs `competitors_domain` + Labs `domain_intersection`.
 > **Cost:** ~$0.05 per run.
 
 ## Run
@@ -51,9 +51,9 @@ When they reply:
 Pull what the target ranks for, plus the top competitor's ranked keywords:
 
 ```bash
-~/.claude/skills/seo/scripts/domain_overview.py ranked --target <domain> --limit 200
+~/.claude/skills/seo/scripts/domain_overview.py indexed --target <domain> --limit 200
 ~/.claude/skills/seo/scripts/domain_overview.py competitors --target <domain> --limit 5
-~/.claude/skills/seo/scripts/domain_overview.py content_gap --you <domain> --competitors <c1> <c2> <c3>
+~/.claude/skills/seo/scripts/domain_overview.py compare --you <domain> --competitors <c1> <c2> <c3>
 ```
 
 ## Topic clustering

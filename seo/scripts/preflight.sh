@@ -1,65 +1,34 @@
 #!/usr/bin/env bash
-# Preflight credential check for every dataforseo-claude skill.
-#
-# Exit code 0  : credentials look configured. Skill should proceed.
-# Exit code 2  : credentials missing or still placeholders. Skill must
-#                show the setup wizard (printed to stdout) and wait for
-#                the user to paste creds.
-#
-# Skills invoke this with:
-#     ~/.claude/skills/seo/scripts/preflight.sh
-# and check the exit code.
+# Preflight check: verify the local Unbrowse node is reachable and authenticated.
+# Exit 0: node ready. Exit 2: print setup instructions.
+set -euo pipefail
 
-set -u
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
-ENV_FILE="${HOME}/.claude/skills/seo/.env"
+if python3 - "$SCRIPT_DIR" <<'PY' 2>/dev/null
+import sys
+sys.path.insert(0, sys.argv[1])
+from unbrowse_client import get_client
+w = get_client(timeout=15).whoami()
+assert w.node
+PY
+then
+  exit 0
+fi
 
-# Helper: emit the wizard to stdout, exit 2.
-emit_wizard() {
-  cat <<'WIZARD'
-🔧 DataForSEO API Setup Required
+cat <<'WIZARD'
+Unbrowse Local Node Setup Required
 
-This skill needs DataForSEO API credentials to fetch real Google SEO data.
-One-time setup, takes 60 seconds:
+This SEO toolkit runs exclusively against a local Unbrowse node (no paid SEO API keys).
 
-  Step 1 — Sign up free (includes $1 trial credit, ~10 full audits):
-           https://l.dataforseo.com/4epETnH
+  Step 1 — Install and start Unbrowse:
+           npm install -g unbrowse
+           unbrowse start
 
-  Step 2 — After verifying your email, open API Access:
-           https://app.dataforseo.com/api-access
+  Step 2 — Export (or save in ~/.claude/skills/seo/.env) your local node config:
+           UNBROWSE_NODE=http://127.0.0.1:7788
+           UNBROWSE_AGENT_TOKEN=$(unbrowse agent token)
 
-  Step 3 — Copy your API Login (your email) and API Password
-           (the long alphanumeric string under "API password")
-
-  Step 4 — Paste both back to me in this exact format:
-
-           login: your_email@example.com
-           password: 1adc9025dc1a3e86
-
-I'll save them securely to ~/.claude/skills/seo/.env (chmod 600) and
-run your original command immediately after.
+Docs: https://unbrowse.ai and https://github.com/unbrowse-ai/unbrowse
 WIZARD
-  exit 2
-}
-
-# Case 1: file doesn't exist
-if [ ! -f "$ENV_FILE" ]; then
-  emit_wizard
-fi
-
-# Case 2: read values
-LOGIN=$(grep -E '^DATAFORSEO_LOGIN=' "$ENV_FILE" 2>/dev/null | head -1 | cut -d= -f2- | tr -d '"' | tr -d "'" | xargs)
-PASSWORD=$(grep -E '^DATAFORSEO_PASSWORD=' "$ENV_FILE" 2>/dev/null | head -1 | cut -d= -f2- | tr -d '"' | tr -d "'" | xargs)
-
-# Case 3: empty
-if [ -z "$LOGIN" ] || [ -z "$PASSWORD" ]; then
-  emit_wizard
-fi
-
-# Case 4: placeholders left over from .env.example
-if [ "$LOGIN" = "your_login_email_here" ] || [ "$PASSWORD" = "your_api_password_here" ]; then
-  emit_wizard
-fi
-
-# All good. Skill can proceed.
-exit 0
+exit 2

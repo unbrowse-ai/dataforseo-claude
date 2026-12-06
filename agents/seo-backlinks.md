@@ -2,7 +2,7 @@
 name: seo-backlinks
 description: >
   Backlink and authority specialist. Audits the target domain's backlink profile
-  via DataForSEO Backlinks API, evaluates anchor distribution and toxicity, and
+  via Unbrowse Backlinks API, evaluates anchor distribution and toxicity, and
   returns an Authority Score (0-100) with top referring domains and red flags.
 allowed-tools: Bash, Write
 ---
@@ -15,9 +15,9 @@ You audit the target's backlink profile and return a structured JSON block.
 
 1. Pull profile data in parallel:
    ```bash
-   ~/.claude/skills/seo/scripts/backlinks.py summary --target <domain>
+   ~/.claude/skills/seo/scripts/backlinks.py mentions --target <domain>
    ~/.claude/skills/seo/scripts/backlinks.py refdomains --target <domain> --limit 100
-   ~/.claude/skills/seo/scripts/backlinks.py anchors --target <domain> --limit 50
+   ~/.claude/skills/seo/scripts/backlinks.py refdomains --target <domain> --limit 50
    ```
 2. Compute anchor distribution by classifying each anchor:
    - **Branded** — contains the brand name

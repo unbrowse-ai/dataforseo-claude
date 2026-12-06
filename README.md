@@ -1,9 +1,11 @@
+> **Fork of [zubair-trabzada/dataforseo-claude](https://github.com/zubair-trabzada/dataforseo-claude) (MIT).** Not affiliated with the original authors. All paid Unbrowse API code, credentials, and proprietary metric endpoints have been removed — every script runs exclusively against a local [Unbrowse](https://unbrowse.ai) node (`http://127.0.0.1:7788`) using the vendored zero-dependency `unbrowse` Python SDK.
+
 <p align="center">
   <img src="assets/banner.svg" alt="dataforseo-claude — SEO Agency Killer for Claude Code" width="900"/>
 </p>
 
 <p align="center">
-  <strong>SEO Agency Killer</strong> for Claude Code — powered by the DataForSEO API.
+  <strong>SEO Agency Killer</strong> for Claude Code — powered by the Unbrowse API.
 </p>
 
 <p align="center">
@@ -17,7 +19,7 @@
 
 **One command in. Real Google data out.** Type `/seo audit example.com` and Claude
 fires five specialist subagents in parallel — each one pulls live data from
-DataForSEO's APIs (keywords, SERPs, backlinks, on-page, domain analytics) — and
+Unbrowse's APIs (keywords, SERPs, backlinks, on-page, domain analytics) — and
 returns a composite SEO Score (0-100) with a prioritized action plan and a
 client-ready PDF.
 
@@ -50,15 +52,15 @@ curl -fsSL https://raw.githubusercontent.com/zubair-trabzada/dataforseo-claude/m
 ```
 
 That's it. The installer creates an isolated Python venv, installs the 15
-skills, the 5 subagents, the shared DataForSEO client, and a starter `.env`.
+skills, the 5 subagents, the shared Unbrowse client, and a starter `.env`.
 
-### Then add your DataForSEO credentials
+### Then add your Unbrowse credentials
 
-1. Sign up at **[https://l.dataforseo.com/4epETnH](https://l.dataforseo.com/4epETnH)** — free trial includes $1 credit (enough for ~10 full audits).
+1. Sign up at **[https://unbrowse.ai — free trial includes $1 credit (enough for ~10 full audits).
 2. Open `~/.claude/skills/seo/.env` and fill in:
    ```
-   DATAFORSEO_LOGIN=your_login_email
-   DATAFORSEO_PASSWORD=your_api_password
+   UNBROWSE_NODE=your_login_email
+   UNBROWSE_AGENT_TOKEN=your_api_password
    ```
 
 Done. Open Claude Code and try `/seo quick example.com`.
@@ -102,7 +104,7 @@ Done. Open Claude Code and try `/seo quick example.com`.
 │   ├── seo/                       Main orchestrator + scripts + venv
 │   │   ├── SKILL.md
 │   │   ├── scripts/
-│   │   │   ├── dataforseo_client.py       Shared API client
+│   │   │   ├── unbrowse_client.py       Shared API client
 │   │   │   ├── keyword_research.py        Keywords Data + Labs
 │   │   │   ├── serp_check.py              SERP API rank checks
 │   │   │   ├── backlinks.py               Backlinks API
@@ -138,7 +140,7 @@ Done. Open Claude Code and try `/seo quick example.com`.
 - macOS or Linux (Windows via Git Bash works but isn't actively tested)
 - Python 3.8+
 - [Claude Code CLI](https://docs.claude.com/en/docs/claude-code)
-- [DataForSEO account](https://l.dataforseo.com/4epETnH)
+- [Unbrowse account](https://unbrowse.ai
 
 ---
 

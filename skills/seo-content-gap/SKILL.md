@@ -1,6 +1,6 @@
 ---
 name: seo-content-gap
-description: Find keywords competitors rank for that you don't, via the DataForSEO Labs domain_intersection endpoint. Surfaces the highest-leverage content opportunities sorted by search volume and the competitor's ranking position, with cross-competitor consensus signals.
+description: Find keywords competitors rank for that you don't, via the Unbrowse Labs domain_intersection endpoint. Surfaces the highest-leverage content opportunities sorted by search volume and the competitor's ranking position, with cross-competitor consensus signals.
 allowed-tools:
   - Bash
   - Write
@@ -16,7 +16,7 @@ Before running any of the steps below, **always** invoke the shared preflight ch
 
 **If exit code is 0:** credentials are configured — proceed with the rest of this skill silently.
 
-**If exit code is 2:** the script prints the DataForSEO setup wizard to stdout. STOP, display that wizard to the user verbatim, and **wait for them to paste credentials** in this format:
+**If exit code is 2:** the script prints the Unbrowse setup wizard to stdout. STOP, display that wizard to the user verbatim, and **wait for them to paste credentials** in this format:
 
 ```
 login: their_email@example.com
@@ -28,14 +28,14 @@ When they reply:
 1. Parse `login:` and `password:` from their message.
 2. Write them to `~/.claude/skills/seo/.env`:
    ```
-   DATAFORSEO_LOGIN=<login>
-   DATAFORSEO_PASSWORD=<password>
+   UNBROWSE_NODE=<login>
+   UNBROWSE_AGENT_TOKEN=<password>
    ```
 3. `chmod 600 ~/.claude/skills/seo/.env`
-4. Run a verification call: `~/.claude/skills/seo/scripts/keyword_research.py volume "test"`
+4. Run a verification call: `~/.claude/skills/seo/scripts/keyword_research.py serp-signals "test"`
 5. If verification succeeds (real JSON returned): tell the user "✅ Credentials verified. Running your command now..." and proceed with the original request.
-6. If status `40104 — Please verify your account`: tell the user to verify their account at https://app.dataforseo.com/, then say "continue" to retry.
-7. If any other auth error: ask them to double-check the API password (the long alphanumeric string from https://app.dataforseo.com/api-access — not their account login password).
+6. If status `40104 — Please verify your account`: tell the user to verify their account at https://unbrowse.ai then say "continue" to retry.
+7. If any other auth error: ask them to double-check the API password (the long alphanumeric string from https://unbrowse.ai — not their account login password).
 
 **Never** echo credentials back to the user, never include them in tool output, and never commit them.
 
@@ -43,13 +43,13 @@ When they reply:
 
 # Content Gap Skill
 
-> **Powered by:** [DataForSEO API](https://dataforseo.com) — Labs `domain_intersection` (target1=competitor, target2=you, intersections=false).
+> **Powered by:** [Unbrowse API](https://dataforseo.com) — Labs `domain_intersection` (target1=competitor, target2=you, intersections=false).
 > **Cost:** ~$0.02 per competitor compared.
 
 ## Run
 
 ```bash
-~/.claude/skills/seo/scripts/domain_overview.py content_gap --you <you> --competitors <c1> <c2> <c3>
+~/.claude/skills/seo/scripts/domain_overview.py compare --you <you> --competitors <c1> <c2> <c3>
 ```
 
 You can pass 1–5 competitors. The script returns, per competitor, the

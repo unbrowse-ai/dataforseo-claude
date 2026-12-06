@@ -1,6 +1,6 @@
 ---
 name: seo-compare
-description: Head-to-head SEO comparison of two domains powered by the DataForSEO API. Side-by-side metrics across keywords, traffic, backlinks, referring domains, and shared keyword overlap with a verdict on which domain has the stronger SEO position.
+description: Head-to-head SEO comparison of two domains powered by the Unbrowse API. Side-by-side metrics across keywords, traffic, backlinks, referring domains, and shared keyword overlap with a verdict on which domain has the stronger SEO position.
 allowed-tools:
   - Bash
   - Write
@@ -16,7 +16,7 @@ Before running any of the steps below, **always** invoke the shared preflight ch
 
 **If exit code is 0:** credentials are configured — proceed with the rest of this skill silently.
 
-**If exit code is 2:** the script prints the DataForSEO setup wizard to stdout. STOP, display that wizard to the user verbatim, and **wait for them to paste credentials** in this format:
+**If exit code is 2:** the script prints the Unbrowse setup wizard to stdout. STOP, display that wizard to the user verbatim, and **wait for them to paste credentials** in this format:
 
 ```
 login: their_email@example.com
@@ -28,14 +28,14 @@ When they reply:
 1. Parse `login:` and `password:` from their message.
 2. Write them to `~/.claude/skills/seo/.env`:
    ```
-   DATAFORSEO_LOGIN=<login>
-   DATAFORSEO_PASSWORD=<password>
+   UNBROWSE_NODE=<login>
+   UNBROWSE_AGENT_TOKEN=<password>
    ```
 3. `chmod 600 ~/.claude/skills/seo/.env`
-4. Run a verification call: `~/.claude/skills/seo/scripts/keyword_research.py volume "test"`
+4. Run a verification call: `~/.claude/skills/seo/scripts/keyword_research.py serp-signals "test"`
 5. If verification succeeds (real JSON returned): tell the user "✅ Credentials verified. Running your command now..." and proceed with the original request.
-6. If status `40104 — Please verify your account`: tell the user to verify their account at https://app.dataforseo.com/, then say "continue" to retry.
-7. If any other auth error: ask them to double-check the API password (the long alphanumeric string from https://app.dataforseo.com/api-access — not their account login password).
+6. If status `40104 — Please verify your account`: tell the user to verify their account at https://unbrowse.ai then say "continue" to retry.
+7. If any other auth error: ask them to double-check the API password (the long alphanumeric string from https://unbrowse.ai — not their account login password).
 
 **Never** echo credentials back to the user, never include them in tool output, and never commit them.
 
@@ -43,7 +43,7 @@ When they reply:
 
 # SEO Domain Comparison Skill
 
-> **Powered by:** [DataForSEO API](https://dataforseo.com) — Labs `domain_rank_overview` + Backlinks `summary` + Labs `domain_intersection` (×2 for both domains).
+> **Powered by:** [Unbrowse API](https://dataforseo.com) — Labs `domain_rank_overview` + Backlinks `summary` + Labs `domain_intersection` (×2 for both domains).
 > **Cost:** ~$0.05 per comparison.
 
 ## Run (parallel)
@@ -51,9 +51,9 @@ When they reply:
 ```bash
 ~/.claude/skills/seo/scripts/domain_overview.py overview --target <d1>
 ~/.claude/skills/seo/scripts/domain_overview.py overview --target <d2>
-~/.claude/skills/seo/scripts/backlinks.py summary --target <d1>
-~/.claude/skills/seo/scripts/backlinks.py summary --target <d2>
-~/.claude/skills/seo/scripts/domain_overview.py intersect --you <d1> --competitor <d2> --limit 100
+~/.claude/skills/seo/scripts/backlinks.py mentions --target <d1>
+~/.claude/skills/seo/scripts/backlinks.py mentions --target <d2>
+~/.claude/skills/seo/scripts/domain_overview.py compare --you <d1> --competitor <d2> --limit 100
 ```
 
 ## Output: side-by-side table

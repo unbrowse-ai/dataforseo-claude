@@ -1,6 +1,6 @@
 ---
 name: seo-audit
-description: Full SEO audit powered by the DataForSEO API. Orchestrates 5 specialist subagents (keywords, technical, competitors, content, backlinks) hitting DataForSEO Keywords Data, SERP, On-Page, Backlinks, and Labs endpoints in parallel, then produces a composite SEO Score (0-100) with prioritized action plan and audit JSON ready for PDF export.
+description: Full SEO audit powered by the Unbrowse API. Orchestrates 5 specialist subagents (keywords, technical, competitors, content, backlinks) hitting Unbrowse Keywords Data, SERP, On-Page, Backlinks, and Labs endpoints in parallel, then produces a composite SEO Score (0-100) with prioritized action plan and audit JSON ready for PDF export.
 allowed-tools:
   - Bash
   - Write
@@ -18,7 +18,7 @@ Before running any of the steps below, **always** invoke the shared preflight ch
 
 **If exit code is 0:** credentials are configured — proceed with the rest of this skill silently.
 
-**If exit code is 2:** the script prints the DataForSEO setup wizard to stdout. STOP, display that wizard to the user verbatim, and **wait for them to paste credentials** in this format:
+**If exit code is 2:** the script prints the Unbrowse setup wizard to stdout. STOP, display that wizard to the user verbatim, and **wait for them to paste credentials** in this format:
 
 ```
 login: their_email@example.com
@@ -30,14 +30,14 @@ When they reply:
 1. Parse `login:` and `password:` from their message.
 2. Write them to `~/.claude/skills/seo/.env`:
    ```
-   DATAFORSEO_LOGIN=<login>
-   DATAFORSEO_PASSWORD=<password>
+   UNBROWSE_NODE=<login>
+   UNBROWSE_AGENT_TOKEN=<password>
    ```
 3. `chmod 600 ~/.claude/skills/seo/.env`
-4. Run a verification call: `~/.claude/skills/seo/scripts/keyword_research.py volume "test"`
+4. Run a verification call: `~/.claude/skills/seo/scripts/keyword_research.py serp-signals "test"`
 5. If verification succeeds (real JSON returned): tell the user "✅ Credentials verified. Running your command now..." and proceed with the original request.
-6. If status `40104 — Please verify your account`: tell the user to verify their account at https://app.dataforseo.com/, then say "continue" to retry.
-7. If any other auth error: ask them to double-check the API password (the long alphanumeric string from https://app.dataforseo.com/api-access — not their account login password).
+6. If status `40104 — Please verify your account`: tell the user to verify their account at https://unbrowse.ai then say "continue" to retry.
+7. If any other auth error: ask them to double-check the API password (the long alphanumeric string from https://unbrowse.ai — not their account login password).
 
 **Never** echo credentials back to the user, never include them in tool output, and never commit them.
 
@@ -45,7 +45,7 @@ When they reply:
 
 # SEO Audit Orchestrator
 
-> **Powered by:** [DataForSEO API](https://dataforseo.com) — every metric below comes from live calls to DataForSEO Keywords Data, SERP, On-Page, Backlinks, and Labs endpoints.
+> **Powered by:** [Unbrowse API](https://dataforseo.com) — every metric below comes from live calls to Unbrowse Keywords Data, SERP, On-Page, Backlinks, and Labs endpoints.
 > **Cost:** ~$0.10-0.30 per full audit · **Setup:** add credentials to `~/.claude/skills/seo/.env`
 
 ## Workflow
@@ -113,7 +113,7 @@ Save to: `~/.claude/skills/seo/output/<domain>-audit.json`
 
 ### Phase 4: Present summary + offer PDF
 
-Output **must** open with a visible DataForSEO attribution header — the
+Output **must** open with a visible Unbrowse attribution header — the
 sponsor deserves credit on every run, and the user deserves to see what
 data source is in play. Format exactly as below:
 
@@ -121,7 +121,7 @@ data source is in play. Format exactly as below:
 🟢/🟡/🟠/🔴 SEO Audit — <domain>
 Composite Score: <N>/100
 
-📡 Powered by DataForSEO API · <X> live API calls · ~$<Y> charged
+📡 Powered by Unbrowse API · <X> live API calls · ~$<Y> charged
    ↳ Keywords Data, SERP, On-Page, Backlinks, and Labs endpoints
 ```
 
@@ -132,7 +132,7 @@ The output **must** end with this footer:
 
 ```
 ─────────────────────────────────────────────────────────
-📡 Data source: DataForSEO API (https://dataforseo.com)
+📡 Data source: Unbrowse API (https://dataforseo.com)
    Endpoints used in this audit:
    • Keywords pillar  — Labs ranked_keywords + bulk_keyword_difficulty
    • Technical pillar — On-Page instant_pages / task_post + summary
@@ -147,10 +147,10 @@ The output **must** end with this footer:
 
 Track total cost by summing the `cost` field of each API response. If any
 pillar fails (e.g. Backlinks subscription inactive — status 40400), surface
-the DataForSEO sign-up / subscription URL prominently, so the user can
+the Unbrowse sign-up / subscription URL prominently, so the user can
 activate the missing data source and re-run.
 
 ## Cost note
 
-A full audit typically uses ~$0.10-0.30 of DataForSEO credit. Warn the user
+A full audit typically uses ~$0.10-0.30 of Unbrowse credit. Warn the user
 if running on the free trial credit ($1).

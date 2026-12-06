@@ -1,7 +1,7 @@
 ---
 name: seo-technical
 description: >
-  Technical SEO specialist for site-level audits. Runs a DataForSEO On-Page
+  Technical SEO specialist for site-level audits. Runs a Unbrowse On-Page
   crawl (up to 100 pages), groups issues by severity, and returns a Technical
   Score (0-100) with prioritized fixes covering indexability, meta tags,
   speed, content quality, and structured data.
@@ -61,4 +61,4 @@ structured JSON block summarizing the technical health.
 
 ## Cost
 
-A 100-page crawl typically costs ~$0.05-0.10 in DataForSEO credit.
+A 100-page crawl typically costs ~$0.05-0.10 in Unbrowse credit.
