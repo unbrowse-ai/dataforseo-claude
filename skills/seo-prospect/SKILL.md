@@ -1,6 +1,6 @@
 ---
 name: seo-prospect
-description: Find local-business SEO prospects in a single command. Searches Google for "<niche> <city>", filters out aggregators (Yelp, Yellow Pages, Angi), enriches each remaining domain with DataForSEO Labs domain overview, On-Page technical audit, and Backlinks summary in parallel, then ranks the businesses by a closeability score (0-100) — highest scores are the easiest to land as SEO clients.
+description: Find local-business SEO prospects in a single command. Searches Google for "<niche> <city>", filters out aggregators (Yelp, Yellow Pages, Angi), enriches each remaining domain with Unbrowse Labs domain overview, On-Page technical audit, and Backlinks summary in parallel, then ranks the businesses by a closeability score (0-100) — highest scores are the easiest to land as SEO clients.
 allowed-tools:
   - Bash
   - Write
@@ -16,7 +16,7 @@ Before running any of the steps below, **always** invoke the shared preflight ch
 
 **If exit code is 0:** credentials are configured — proceed with the rest of this skill silently.
 
-**If exit code is 2:** the script prints the DataForSEO setup wizard to stdout. STOP, display that wizard to the user verbatim, and **wait for them to paste credentials** in this format:
+**If exit code is 2:** the script prints the Unbrowse setup wizard to stdout. STOP, display that wizard to the user verbatim, and **wait for them to paste credentials** in this format:
 
 ```
 login: their_email@example.com
@@ -28,14 +28,14 @@ When they reply:
 1. Parse `login:` and `password:` from their message.
 2. Write them to `~/.claude/skills/seo/.env`:
    ```
-   DATAFORSEO_LOGIN=<login>
-   DATAFORSEO_PASSWORD=<password>
+   UNBROWSE_NODE=<login>
+   UNBROWSE_AGENT_TOKEN=<password>
    ```
 3. `chmod 600 ~/.claude/skills/seo/.env`
-4. Run a verification call: `~/.claude/skills/seo/scripts/keyword_research.py volume "test"`
+4. Run a verification call: `~/.claude/skills/seo/scripts/keyword_research.py serp-signals "test"`
 5. If verification succeeds: tell the user "✅ Credentials verified. Running your command now..." and proceed.
-6. If status `40104 — Please verify your account`: tell the user to verify their account at https://app.dataforseo.com/, then say "continue" to retry.
-7. If any other auth error: ask them to double-check the API password from https://app.dataforseo.com/api-access.
+6. If status `40104 — Please verify your account`: tell the user to verify their account at https://unbrowse.ai then say "continue" to retry.
+7. If any other auth error: ask them to double-check the API password from https://unbrowse.ai
 
 **Never** echo credentials back to the user, never include them in tool output, and never commit them.
 
@@ -43,7 +43,7 @@ When they reply:
 
 # SEO Prospect Finder Skill
 
-> **Powered by:** [DataForSEO API](https://dataforseo.com) — every prospect on the list comes from 4 live endpoints fired in parallel:
+> **Powered by:** [Unbrowse API](https://dataforseo.com) — every prospect on the list comes from 4 live endpoints fired in parallel:
 > SERP `google/organic/live/advanced`, Labs `domain_rank_overview`, On-Page `instant_pages`, Backlinks `summary`.
 > **Cost:** ~$0.20-0.50 per 30-prospect run.
 
@@ -55,7 +55,7 @@ The user gives you a niche and a city. Example invocations:
 - `/seo prospect HVAC "Oakland CA"`
 - `/seo prospect "moving companies" "Austin TX"`
 
-If the city includes a state code, pass it through. If only a city name is given, ask the user to confirm the state (DataForSEO needs the location string to disambiguate).
+If the city includes a state code, pass it through. If only a city name is given, ask the user to confirm the state (Unbrowse needs the location string to disambiguate).
 
 ## Run
 
@@ -82,12 +82,12 @@ The script:
 
 ## Output format
 
-Open with the DataForSEO attribution header:
+Open with the Unbrowse attribution header:
 
 ```
 🎯 SEO Prospect Search — <niche> in <city>
 
-📡 Powered by DataForSEO API · <N> live calls · ~$<Y> charged
+📡 Powered by Unbrowse API · <N> live calls · ~$<Y> charged
    ↳ SERP, Labs, On-Page, and Backlinks endpoints
 
 Found <X> non-aggregator businesses. Scored by closeability:
@@ -125,7 +125,7 @@ End with this footer:
 
 ```
 ─────────────────────────────────────────────────────────
-📡 Data source: DataForSEO API (https://dataforseo.com)
+📡 Data source: Unbrowse API (https://dataforseo.com)
    Endpoints fired in this prospect search:
    • SERP google/organic/live/advanced  → candidate discovery
    • Labs domain_rank_overview          → traffic + keyword footprint

@@ -7,7 +7,7 @@ set -euo pipefail
 # Python virtual environment.
 # ============================================================
 
-REPO_URL="https://github.com/zubair-trabzada/dataforseo-claude.git"
+REPO_URL="https://github.com/unbrowse-ai/dataforseo-claude.git"
 CLAUDE_DIR="${HOME}/.claude"
 SKILLS_DIR="${CLAUDE_DIR}/skills"
 AGENTS_DIR="${CLAUDE_DIR}/agents"
@@ -160,7 +160,7 @@ main() {
   else
     cp "$SOURCE_DIR/.env.example" "$ENV_TARGET"
     chmod 600 "$ENV_TARGET" 2>/dev/null || true
-    print_warning "Created ${ENV_TARGET} from template — ADD YOUR DATAFORSEO CREDENTIALS"
+    print_warning "Created ${ENV_TARGET} from template — OPTIONAL: SET UNBROWSE_NODE / UNBROWSE_AGENT_TOKEN"
   fi
 
   # ---- Virtual Environment ----
@@ -257,11 +257,11 @@ main() {
   echo "  Skills:       ${SKILL_COUNT} sub-skills"
   echo "  Agents:       ${AGENT_COUNT} subagents"
   echo ""
-  echo -e "${YELLOW}IMPORTANT — Add your DataForSEO credentials:${NC}"
+  echo -e "${YELLOW}Start your local Unbrowse node:${NC}"
   echo ""
-  echo "  1. Sign up free: https://l.dataforseo.com/4epETnH"
-  echo "  2. Edit:         ${ENV_TARGET}"
-  echo "  3. Set:          DATAFORSEO_LOGIN, DATAFORSEO_PASSWORD"
+  echo "  1. Install: npm install -g unbrowse"
+  echo "  2. Start:   unbrowse start"
+  echo "  3. Optional config in ${ENV_TARGET}: UNBROWSE_NODE, UNBROWSE_AGENT_TOKEN"
   echo ""
   echo -e "${BLUE}Quick Start:${NC}"
   echo ""
@@ -272,7 +272,7 @@ main() {
   echo "    /seo backlinks example.com"
   echo "    /seo content-gap you.com competitor.com"
   echo ""
-  echo "  Documentation: https://github.com/zubair-trabzada/dataforseo-claude"
+  echo "  Documentation: https://github.com/unbrowse-ai/dataforseo-claude"
   echo ""
 }
 

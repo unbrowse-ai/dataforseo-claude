@@ -1,0 +1,27 @@
+{
+  "claim": "Zero DataForSEO refs/creds, vendored official unbrowse SDK present, valid syntax, governance files present",
+  "test": [
+    "python3",
+    ".contracts/regressions/check_unbrowse_only.py"
+  ],
+  "inputs": [
+    "seo/**",
+    "skills/**",
+    "agents/**",
+    "install.sh",
+    ".env.example",
+    "README.md",
+    "AGENTS.md",
+    ".github/workflows/main-source-guard.yml"
+  ],
+  "role": "source",
+  "against": "38c6118b",
+  "verifier_inputs": [
+    ".contracts/regressions/check_unbrowse_only.py"
+  ],
+  "qualified": {
+    "at": "2026-12-06T13:48:13.840600+00:00",
+    "by": "pre-work",
+    "exit": 1
+  }
+}

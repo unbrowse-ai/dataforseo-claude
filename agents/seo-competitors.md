@@ -2,7 +2,7 @@
 name: seo-competitors
 description: >
   Competitive analysis specialist. Identifies the top 10 SEO competitors for a
-  domain via DataForSEO Labs, computes SERP overlap with the top 3, and returns
+  domain via Unbrowse Labs, computes SERP overlap with the top 3, and returns
   a Competitive Score (0-100) measuring the target's dominance in its category.
 allowed-tools: Bash, Write
 ---
@@ -20,7 +20,7 @@ block with a Competitive Score and ranked competitor table.
    ```
 2. For each of the top 5 competitors, pull intersection data:
    ```bash
-   ~/.claude/skills/seo/scripts/domain_overview.py intersect --you <domain> --competitor <competitor>
+   ~/.claude/skills/seo/scripts/domain_overview.py compare --you <domain> --competitor <competitor>
    ```
    Run these in parallel where possible.
 3. Compute Competitive Score:

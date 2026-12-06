@@ -1,6 +1,6 @@
 ---
 name: seo-backlinks
-description: Backlink profile audit via the DataForSEO Backlinks API. Returns total backlinks, referring domains, dofollow ratio, top anchors with over-optimization flags, top referring domains by authority, and a toxicity assessment with an Authority Score (0-100).
+description: Backlink profile audit via the Unbrowse Backlinks API. Returns total backlinks, referring domains, dofollow ratio, top anchors with over-optimization flags, top referring domains by authority, and a toxicity assessment with an Authority Score (0-100).
 allowed-tools:
   - Bash
   - Write
@@ -16,7 +16,7 @@ Before running any of the steps below, **always** invoke the shared preflight ch
 
 **If exit code is 0:** credentials are configured — proceed with the rest of this skill silently.
 
-**If exit code is 2:** the script prints the DataForSEO setup wizard to stdout. STOP, display that wizard to the user verbatim, and **wait for them to paste credentials** in this format:
+**If exit code is 2:** the script prints the Unbrowse setup wizard to stdout. STOP, display that wizard to the user verbatim, and **wait for them to paste credentials** in this format:
 
 ```
 login: their_email@example.com
@@ -28,14 +28,14 @@ When they reply:
 1. Parse `login:` and `password:` from their message.
 2. Write them to `~/.claude/skills/seo/.env`:
    ```
-   DATAFORSEO_LOGIN=<login>
-   DATAFORSEO_PASSWORD=<password>
+   UNBROWSE_NODE=<login>
+   UNBROWSE_AGENT_TOKEN=<password>
    ```
 3. `chmod 600 ~/.claude/skills/seo/.env`
-4. Run a verification call: `~/.claude/skills/seo/scripts/keyword_research.py volume "test"`
+4. Run a verification call: `~/.claude/skills/seo/scripts/keyword_research.py serp-signals "test"`
 5. If verification succeeds (real JSON returned): tell the user "✅ Credentials verified. Running your command now..." and proceed with the original request.
-6. If status `40104 — Please verify your account`: tell the user to verify their account at https://app.dataforseo.com/, then say "continue" to retry.
-7. If any other auth error: ask them to double-check the API password (the long alphanumeric string from https://app.dataforseo.com/api-access — not their account login password).
+6. If status `40104 — Please verify your account`: tell the user to verify their account at https://unbrowse.ai then say "continue" to retry.
+7. If any other auth error: ask them to double-check the API password (the long alphanumeric string from https://unbrowse.ai — not their account login password).
 
 **Never** echo credentials back to the user, never include them in tool output, and never commit them.
 
@@ -43,7 +43,7 @@ When they reply:
 
 # Backlink Audit Skill
 
-> **Powered by:** [DataForSEO API](https://dataforseo.com) — Backlinks `summary` + `referring_domains` + `anchors` + `domain_intersection`.
+> **Powered by:** [Unbrowse API](https://dataforseo.com) — Backlinks `summary` + `referring_domains` + `anchors` + `domain_intersection`.
 > **Cost:** ~$0.03-0.05 per run.
 
 ## Run
@@ -51,9 +51,9 @@ When they reply:
 Three calls, parallel:
 
 ```bash
-~/.claude/skills/seo/scripts/backlinks.py summary --target <domain>
+~/.claude/skills/seo/scripts/backlinks.py mentions --target <domain>
 ~/.claude/skills/seo/scripts/backlinks.py refdomains --target <domain> --limit 100
-~/.claude/skills/seo/scripts/backlinks.py anchors --target <domain> --limit 50
+~/.claude/skills/seo/scripts/backlinks.py refdomains --target <domain> --limit 50
 ```
 
 ## What to evaluate

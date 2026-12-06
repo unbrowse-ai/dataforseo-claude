@@ -1,0 +1,26 @@
+{
+  "claim": "All dataforseo-claude CLI scripts run live against local unbrowse-node and return non-empty structured data",
+  "test": [
+    "python3",
+    ".contracts/regressions/check_live_e2e.py"
+  ],
+  "requires": [
+    "dfseo-unbrowse-source"
+  ],
+  "uses_evidence_from": [
+    "dfseo-unbrowse-source"
+  ],
+  "inputs": [
+    "seo/scripts/**"
+  ],
+  "role": "execution",
+  "against": "38c6118b",
+  "verifier_inputs": [
+    ".contracts/regressions/check_live_e2e.py"
+  ],
+  "qualified": {
+    "at": "2026-12-06T13:48:14.224823+00:00",
+    "by": "pre-work",
+    "exit": 1
+  }
+}

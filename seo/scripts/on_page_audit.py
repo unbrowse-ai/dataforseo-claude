@@ -1,116 +1,97 @@
 #!/usr/bin/env python3
-"""Technical SEO audit via DataForSEO On-Page API.
-
-This uses the *instant_pages* endpoint for single-page audits (synchronous,
-returns in seconds) and the full crawl endpoints for multi-page audits.
+"""Technical SEO audit via a local Unbrowse node.
 
 Usage:
-  on_page_audit.py page  --url https://example.com/path
-  on_page_audit.py site  --target example.com --max-crawl-pages 100
+  on_page_audit.py page --url https://example.com/path
+  on_page_audit.py site --target example.com --max-crawl-pages 10
 
 Output: JSON to stdout.
 """
-
 from __future__ import annotations
 
 import argparse
+import collections
 import sys
-import time
 
-from dataforseo_client import (
-    DataForSEOError,
-    all_items,
-    call,
-    first_result,
+from unbrowse_client import (
+    UnbrowseSEOError,
+    fetch_page,
     normalize_domain,
-    poll_task,
     write_json,
 )
 
 
 def cmd_page(args: argparse.Namespace) -> None:
-    payload = {
-        "url": args.url,
-        "enable_javascript": True,
-        "enable_browser_rendering": True,
-        "load_resources": True,
-        "custom_user_agent": "Mozilla/5.0 (compatible; DataForSEOBot/1.0)",
-    }
-    data = call("on_page/instant_pages", payload)
-    result = first_result(data)
-    items = result.get("items") or []
-    page = items[0] if items else {}
-    write_json({
-        "url": args.url,
-        "status_code": page.get("status_code"),
-        "page_timing": page.get("page_timing"),
-        "meta": page.get("meta"),
-        "checks": page.get("checks"),
-        "content": {
-            "plain_text_word_count": page.get("meta", {}).get("content", {}).get("plain_text_word_count"),
-            "plain_text_rate": page.get("meta", {}).get("content", {}).get("plain_text_rate"),
-            "automated_readability_index": page.get("meta", {}).get("content", {}).get("automated_readability_index"),
-        },
-        "resource_errors": page.get("resource_errors"),
-        "fetch_time": page.get("fetch_time"),
-    }, args.out)
+    report = fetch_page(args.url)
+    write_json(report, args.out)
 
 
 def cmd_site(args: argparse.Namespace) -> None:
-    """Kick off a full-site crawl, wait for it, then summarize the issues."""
+    """BFS crawl internal links of a domain through Unbrowse up to --max-crawl-pages."""
     target = normalize_domain(args.target)
-    start_payload = {
-        "target": target,
-        "max_crawl_pages": args.max_crawl_pages,
-        "load_resources": True,
-        "enable_javascript": True,
-        "custom_user_agent": "Mozilla/5.0 (compatible; DataForSEOBot/1.0)",
-    }
-    start = call("on_page/task_post", start_payload)
-    task = (start.get("tasks") or [{}])[0]
-    task_id = task.get("id")
-    if not task_id:
-        raise DataForSEOError(f"Failed to start crawl: {start}")
+    start_url = f"https://{target}/"
+    queue: collections.deque[str] = collections.deque([start_url])
+    visited: set[str] = set()
+    pages: list[dict] = []
+    errors: list[dict] = []
 
-    deadline = time.time() + args.max_wait
-    while time.time() < deadline:
-        time.sleep(args.poll_interval)
-        status = call(f"on_page/tasks_ready", {})
-        ready_ids = []
-        for r in (status.get("tasks") or [{}])[0].get("result") or []:
-            if r.get("id"):
-                ready_ids.append(r["id"])
-        if task_id in ready_ids:
-            break
-    else:
-        raise DataForSEOError(f"Crawl {task_id} not ready within {args.max_wait}s")
+    while queue and len(pages) < args.max_crawl_pages:
+        url = queue.popleft()
+        norm = url.split("#", 1)[0].rstrip("/")
+        if norm in visited:
+            continue
+        visited.add(norm)
+        try:
+            page = fetch_page(url)
+            pages.append({
+                "url": page["url"],
+                "title": page["title"],
+                "word_count": page["word_count"],
+                "internal_links_count": page["internal_links_count"],
+                "external_links_count": page["external_links_count"],
+                "checks": page["checks"],
+                "how": page["how"],
+                "ms": page["ms"],
+            })
+            for lk in page.get("internal_links") or []:
+                nxt = lk.get("url", "").split("#", 1)[0]
+                if nxt.startswith(("http://", "https://")) and normalize_domain(nxt) == target:
+                    if nxt.rstrip("/") not in visited:
+                        queue.append(nxt)
+        except UnbrowseSEOError as exc:
+            errors.append({"url": url, "error": str(exc)})
 
-    summary = call(f"on_page/summary/{task_id}", [])
-    pages = call(f"on_page/pages", {"id": task_id, "limit": 100})
+    issue_counts: dict[str, int] = {}
+    for p in pages:
+        for k, v in (p.get("checks") or {}).items():
+            is_issue = (v is False) if k == "is_https" else (v is True)
+            if is_issue:
+                issue_counts[k] = issue_counts.get(k, 0) + 1
 
     write_json({
         "target": target,
-        "task_id": task_id,
-        "summary": first_result(summary),
-        "page_sample": all_items(pages)[:100],
+        "source": "unbrowse",
+        "pages_crawled": len(pages),
+        "errors_count": len(errors),
+        "issue_counts": issue_counts,
+        "pages": pages,
+        "errors": errors,
     }, args.out)
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="DataForSEO On-Page audit.")
+    parser = argparse.ArgumentParser(description="Unbrowse on-page technical SEO audit.")
     parser.add_argument("--out", "-o", default="-")
 
     sub = parser.add_subparsers(dest="cmd", required=True)
 
-    p_page = sub.add_parser("page", help="Single-page instant audit.")
+    p_page = sub.add_parser("page", help="Single-page rendered audit.")
     p_page.add_argument("--url", required=True)
     p_page.set_defaults(func=cmd_page)
 
-    p_site = sub.add_parser("site", help="Full-site crawl + summary.")
+    p_site = sub.add_parser("site", help="Multi-page internal-link crawl.")
     p_site.add_argument("--target", required=True)
-    p_site.add_argument("--max-crawl-pages", type=int, default=100)
-    p_site.add_argument("--max-wait", type=int, default=600)
-    p_site.add_argument("--poll-interval", type=int, default=15)
+    p_site.add_argument("--max-crawl-pages", type=int, default=10)
     p_site.set_defaults(func=cmd_site)
 
     args = parser.parse_args()
